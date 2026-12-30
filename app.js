@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id)
 const show=s=>$('status').textContent=s
 const requireOK=(ok,s)=>{if(!ok)throw Error(s)}
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
-const version='0.3.0-dev.1'
+const version='0.3.0-dev.2'
 const get=async path=>(await fetch(path,{cache:'no-store'})).json()
 const [fixture,rules,manifest]=await Promise.all(['PHMS-synthetic-data.json','phms-rules-v0.1.6.json','manifest.webmanifest'].map(get))
 requireOK(manifest.name.endsWith(version)&&rules.version===e.RULES_VERSION&&fixture.rulesVersion===rules.version&&same(rules.thresholds,e.DEFAULT_THRESHOLDS),'版本不符')
