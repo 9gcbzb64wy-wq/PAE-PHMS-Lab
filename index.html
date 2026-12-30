@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>合成觀測室</title><link rel=manifest href=manifest.webmanifest><link rel=icon href=192.png><link rel=stylesheet href=style.css>
+<main><header>PHMS　/　0.3.0-dev.1　 ·　<span id=net>準備離線中</span></header>
+<h1>合成觀測室</h1><p>限指定合成樣本，請勿選取個人資料。<br>固定評估日 2026.12.17　台北 08:00</p>
+<section><small id=rev></small><h2 id=quality>尚無快照</h2><div id=panel></div><details hidden id=report><summary>閱讀本週報告</summary><pre id=weekly></pre></details></section>
+<h2>本機資料</h2><button id=sample>預覽 89 日樣本</button><button id=full>預覽完整 90 日</button>
+<p><label>選取合成 JSON 或備份<input type=file id=file accept=".json"></label></p>
+<div role=status id=status></div><button hidden id=save>確認寫入</button><button disabled id=backup>下載本機備份</button>
+<p>備份為明文。僅可還原到空庫。<br>規則 v0.1.6　 ·　合成環境　 ·　無同步</p></main><script type=module src=app.js></script></html>

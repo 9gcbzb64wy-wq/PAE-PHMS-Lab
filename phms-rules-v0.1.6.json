@@ -1,0 +1,548 @@
+{
+  "format": "PHMS-RULES",
+  "version": "phms-rules-v0.1.6",
+  "packageVersion": "PHMS_Phase1_Review_v0.1.6",
+  "previousVersion": "phms-rules-v0.1.5",
+  "timeZone": "Asia/Taipei",
+  "syntheticOnly": true,
+  "containsRealData": false,
+  "snapshot": {
+    "syntheticSeriesEndDate": "2026-12-17",
+    "assessmentTimeLocal": "2026-12-17T08:00:00+08:00",
+    "note": "Review-package snapshot anchor for reproducibility; the live dashboard generates the same seeded series ending on the day it is opened."
+  },
+  "syntheticSeed": 20261216,
+  "computeLocation": "space-frontend (device browser/WebView); no AI call; no server write",
+  "aiCall": false,
+  "categories": [
+    "正常",
+    "偏高",
+    "偏低",
+    "未知"
+  ],
+  "compositeHealthScore": null,
+  "thresholds": {
+    "hrvDeviationPct": 15,
+    "rhrDeviationPct": 7,
+    "sleepLowHours": 6.5,
+    "staleHours": 12,
+    "loadHighRatio": 1.4
+  },
+  "thresholdDefinitions": {
+    "hrvDeviationPct": "HRV 偏離 28 日中位數基準線超過此百分比判偏高／偏低（嚴格大於；等於門檻判正常）",
+    "rhrDeviationPct": "靜息心率偏離 28 日中位數基準線超過此百分比判偏高／偏低（嚴格大於；等於門檻判正常）",
+    "sleepLowHours": "睡眠低於此時數判偏低（嚴格小於）",
+    "staleHours": "最新量測年齡超過此時數判過期，相關分類改判未知（嚴格大於；等於門檻不過期）",
+    "loadHighRatio": "昨日活動熱量／負荷基準線比值超過此值判負荷偏高（嚴格大於）"
+  },
+  "hardcodedConstants": {
+    "sleepHighHours": 9.5,
+    "sleepHighRule": "sleepHours > 9.5 判偏高",
+    "loadLowRatio": 0.6,
+    "loadLowRule": "昨日活動熱量／負荷基準線比值 < 0.6 判負荷偏低",
+    "minBaselineSamples": 7,
+    "minBaselineSamplesRule": "所有以基準線為依據的分類（HRV、靜息心率、活動負荷）有效樣本 n < 7 或基準線為零／無效時判未知；睡眠為絕對門檻分類，基準線偏離僅在 n ≥ 7 時報告",
+    "recoveryAdverseSignalsToJudgeLow": 2,
+    "recoveryUnknownRule": "任一恢復訊號缺失／無效／過期／未來／無效時間戳且不利訊號 < 2 且無單項明顯異常時判未知；判正常需三項訊號皆有效且未過期",
+    "severeSleepHours": 4,
+    "severeRule": "單項明顯異常（睡眠 < 4 小時、HRV 偏離 ≤ −2×門檻、靜息心率偏離 ≥ +2×門檻）優先提示核對量測並判恢復偏低，其他正常不抵銷，不依單次讀數指定運動分鐘數；門檻為工程假設",
+    "clockSkewToleranceMinutes": 5,
+    "clockSkewRule": "時間戳領先評估時間 ≤5 分鐘標示 clock-skew、>5 分鐘標示 future；兩者皆判未知、ageHours=null、永不夾為 0、不觸發加量建議",
+    "syntheticSource": "phms-synthetic",
+    "comparisonDecimals": 6,
+    "comparisonRule": "偏離百分比與比值先四捨五入至小數 6 位再與門檻比較；恰等於門檻判正常（嚴格大於），避免浮點誤差（如基準 60、讀值 64.2 恰 +7%）",
+    "completenessFields": [
+      "sleepHours",
+      "hrvMs",
+      "restingHr",
+      "steps",
+      "dietKcal"
+    ],
+    "trendFlatAbsoluteDifference": 0.05,
+    "trendFlatRule": "健康趨勢判讀：|近 7 日中位數 − 前 28 日（不重疊）中位數| < 0.05（各指標原始單位）判持平"
+  },
+  "validity": {
+    "rule": "非數字、NaN、±Infinity 或超出合理範圍的值為無效：不計入任何統計、分類判未知、列入 dataQuality.invalidFields，永遠不落入正常。",
+    "ranges": {
+      "sleepHours": {
+        "min": 0,
+        "max": 24,
+        "minExclusive": true
+      },
+      "sleepEfficiency": {
+        "min": 0,
+        "max": 100
+      },
+      "hrvMs": {
+        "min": 0,
+        "max": 500,
+        "minExclusive": true
+      },
+      "restingHr": {
+        "min": 20,
+        "max": 220
+      },
+      "steps": {
+        "min": 0,
+        "max": 200000
+      },
+      "activeKcal": {
+        "min": 0,
+        "max": 20000
+      },
+      "exerciseMinutes": {
+        "min": 0,
+        "max": 1440
+      },
+      "exerciseAvgHr": {
+        "min": 20,
+        "max": 250
+      },
+      "exercisePeakHr": {
+        "min": 20,
+        "max": 250
+      },
+      "dietKcal": {
+        "min": 0,
+        "max": 20000
+      },
+      "weightKg": {
+        "min": 0,
+        "max": 500,
+        "minExclusive": true
+      }
+    },
+    "zeroBaseline": "基準線為零或無效時判未知、deviationPct 為 null，不產生 Infinity 比值。"
+  },
+  "dataQuality": {
+    "rule": "健康狀態與資料品質分開呈現：dataQuality 含 level（完整／部分缺失／嚴重缺失／含過期資料／含時間戳異常）、有效恢復訊號數、今日缺失／無效／過期／未來／時鐘偏差／缺時間戳／無效時間戳欄位（含昨日活動負荷）、近 7 日逐欄位覆蓋率。缺失不視為正常。"
+  },
+  "dataValidationLayer": {
+    "entryPoints": [
+      "validateDailyImport(input, {mode, assessedAt, importPath, trustedSources, sourcePriority})",
+      "validateSampleImport(input, {mode, assessedAt, importPath, trustedSources})",
+      "validateStandardImport(records, options)",
+      "validateShortcutPayload(payload, options)",
+      "buildStandardizedDataset(records, options)"
+    ],
+    "appliesTo": "assessToday、summarizeWindow、summarizeCompleteDays、phmWeeklyMarkdown 全部先經此層並共用同一份標準化快照，無各模組自行處理無效資料或自行選取的旁路；基準線、趨勢、今日狀態、週報、覆蓋率共用同一逐欄可用性規則",
+    "admissionGate": "明確有效 mode、明確有效 assessedAt（兩模式皆無預設評估時間）、與模式相符的可信匯入路徑（synthetic-generator／trusted-real-import）為整批放行前提；真實模式另需非空來源白名單。缺任一項整批拒絕並回報 code",
+    "trustedImportPath": "真實入口區分可信匯入路徑，不單靠資料自我聲明的 mode／source：紀錄缺明確 mode 或 source 一律拒絕（missing-mode／missing-source），來源不在白名單拒絕（untrusted-source），路徑不符整批拒絕（untrusted-import-path）。合成示範入口預設 generator 路徑；真實模式永不預設路徑、白名單或評估時間",
+    "perFieldUsability": "欄位值計入任何統計的條件：數值有效且 measuredAt 存在、嚴格可解析、不領先 assessedAt（future／clock-skew 排除）、與 syncedAt 一致（同步不早於量測、不在未來）、且量測台北日屬於該日曆日前後一日內。無效歷史量測因此不影響基準線、趨勢、今日判定、週報與覆蓋率",
+    "qualityPreservation": "unconfirmedComplete、invalidFields 與 qualityFlags（判定原因 code，欄位級）隨標準化與重匯保留；validate(validate(x)) 逐筆相同，重複匯入不改變結果也不遺失品質資訊；可用性永遠由欄位本身重算，舊標記不阻擋已修正資料",
+    "modeIsolation": "合成與真實完全隔離：跨模式紀錄、真實模式中的 phms-synthetic 來源、合成模式中的非合成來源一律拒絕；合成情境覆寫永不套用到真實模式；週報標示（標題、聲明、趨勢、措施）全程跟隨評估模式，真實週報不標合成、合成週報不標真實",
+    "noDefaults": "真實與合成模式皆禁止預設時間／預設數值／預設模式／預設來源／預設評估時間：缺量測時間戳判 missing-timestamp 未知且該欄位不計入統計，缺 exerciseMinutes 保持 null（不預設 0）",
+    "strictParsing": "日期與時間戳嚴格解析：2026-02-30、04-31、13 月、24 時、閏秒、僅日期、無時區偏移、空白分隔皆無效，不做 Date 正規化",
+    "completeness": "僅 dayComplete===true 且該日已結束為已確認完整日；缺失／false／非 boolean 為未確認（明確 false 且無 unconfirmedComplete 為部分日），皆不進基準線、負荷與趨勢；當日宣稱完整會降級並保留標記",
+    "deduplication": "時間戳先標準化為 UTC instant 再去重：等效表示（+08:00 與 Z）視為同一樣本／紀錄，不重複計算。每日依（date, source）去重、原始樣本依（source, id）或複合鍵（source, field, 標準化 measuredAt, value, unit）去重；衝突以可用欄位數、同步時間、內容排序確定性解決，與匯入順序無關；相同資料重複匯入冪等",
+    "perFieldSelection": "逐欄選取而非整筆勝者：先看每欄可用性與完整度、再依來源優先序；無效／未確認副本（即使高優先來源）不得蓋過有效已確認值；合併完整性僅在所有選取可用欄位皆來自已確認完整紀錄時宣稱",
+    "conflictTraceability": "每組差異候選產生結構化 ConflictRecord（確定性 id、候選可用性／完整性／未選原因、選取來源與理由）嵌入標準化紀錄與 fieldProvenance；重匯保留恰好一次、不累加同一衝突、統計不變",
+    "sharedSnapshot": "面板／週報／趨勢共用同一份已驗證選取標準化資料集（相同選取、來源政策、規則版本、assessedAt）；快照不符拒絕判未知、不自行重選；覆蓋率分母統一最近 7 個日曆日 present/35，近 7 日曆日與近 7 已確認完整日分開標示",
+    "multiSource": "同日多來源逐欄合併為一筆標準化紀錄；各來源原紀錄保留於 days，貢獻來源列入 sources，逐欄來源與理由見 fieldProvenance，衝突見 conflicts",
+    "futureDates": "晚於評估日（台北日曆日）的每日紀錄拒絕；未來／時鐘偏差欄位與樣本不計入統計／拒絕不用",
+    "weeklyCalendarWindow": "週報為評估日往前 7 個台北日曆日；無紀錄日保留為日曆缺口列，覆蓋率分母恆為 7，不以更舊紀錄 silently 補齊窗格",
+    "unknownFields": "未知額外欄位丟棄不帶入分析（如 GPS、token 類欄位不會被攜帶）",
+    "report": "每次驗證回傳 issues（code/severity/message/date/field/source）與 stats（input/accepted/rejected/duplicatesRemoved/conflicts/multiSourceDates/issueCounts）；WindowSummary 與 TodayAssessment 另帶 mode（及 importPath／trustedSources）供標示一致性核對",
+    "semanticValidation": "形式正確但語意不成立的資料不接受（v0.1.6）：每欄定義合法單位（同單位別名正規化、不靜默換算：HRV 秒、睡眠分鐘、能量 kJ、體重 lb、效率 fraction 皆拒絕）、彙總期間類別（日曆日總量／睡眠時段／時點摘要／運動時段）與 Asia/Taipei 日曆歸屬。日曆日總量宣稱完整日必須恰為 [歸屬日 00:00, 次日 00:00) 台北時間，00:00–01:00 子時段小計不得冒充全日；睡眠時段結束日須等於歸屬日（醒來日）且期間不短於睡眠時數；時點摘要與運動時段須落在歸屬窗格內。timeZone 必須是真實 IANA 時區且為 Asia/Taipei：不存在時區判 invalid-timezone、其他真實時區判 unsupported-timezone，皆不默默改寫歸屬。同一檢查在標準介面、樣本匯入、捷徑 payload 與每日匯入的 provenance 重匯路徑一致執行，usableFieldValue／freshness 在統計消費前再驗一次，偽造 provenance 無法繞過",
+    "fieldSemantics": {
+      "sleepHours": {
+        "unit": "hours",
+        "unitAliases": [
+          "hour",
+          "h",
+          "小時"
+        ],
+        "aggregate": "sleep-session",
+        "periodRule": "睡眠時段彙總：期間為入睡至醒來，結束的台北日必須等於歸屬日（醒來日），開始日在歸屬日或前一日，期間長度不得短於睡眠時數、不得超過 24 小時"
+      },
+      "sleepEfficiency": {
+        "unit": "percent",
+        "unitAliases": [
+          "%",
+          "百分比"
+        ],
+        "aggregate": "sleep-session",
+        "periodRule": "睡眠時段彙總：期間為在床時段，結束的台北日必須等於歸屬日（醒來日），期間不得超過 24 小時；效率以百分比（0–100）表示，小數比例（fraction）不接受"
+      },
+      "hrvMs": {
+        "unit": "ms",
+        "unitAliases": [
+          "millisecond",
+          "milliseconds",
+          "毫秒"
+        ],
+        "aggregate": "point-summary",
+        "periodRule": "休息／睡眠量測窗格彙總：期間須落在歸屬日前一日 00:00 至歸屬日次日 00:00（台北）內且不超過 24 小時；秒（s）等其他單位不接受、不換算"
+      },
+      "restingHr": {
+        "unit": "bpm",
+        "unitAliases": [
+          "beats/min",
+          "次/分"
+        ],
+        "aggregate": "point-summary",
+        "periodRule": "休息／睡眠量測窗格彙總：期間須落在歸屬日前一日 00:00 至歸屬日次日 00:00（台北）內且不超過 24 小時"
+      },
+      "steps": {
+        "unit": "steps",
+        "unitAliases": [
+          "step",
+          "count",
+          "步"
+        ],
+        "aggregate": "calendar-day-total",
+        "periodRule": "日曆日總量：期間必須自歸屬日台北 00:00 起算；宣稱完整日必須恰為 [歸屬日 00:00, 次日 00:00)，部分日只能是自 00:00 起的未完結窗格"
+      },
+      "activeKcal": {
+        "unit": "kcal",
+        "unitAliases": [
+          "大卡"
+        ],
+        "aggregate": "calendar-day-total",
+        "periodRule": "日曆日總量：期間必須自歸屬日台北 00:00 起算；宣稱完整日必須恰為 [歸屬日 00:00, 次日 00:00)，00:00–01:00 之類子時段小計不得冒充全日總量"
+      },
+      "exerciseMinutes": {
+        "unit": "minutes",
+        "unitAliases": [
+          "minute",
+          "min",
+          "分鐘"
+        ],
+        "aggregate": "calendar-day-total",
+        "periodRule": "日曆日總量：期間必須自歸屬日台北 00:00 起算；宣稱完整日必須恰為 [歸屬日 00:00, 次日 00:00)"
+      },
+      "exerciseAvgHr": {
+        "unit": "bpm",
+        "unitAliases": [
+          "beats/min",
+          "次/分"
+        ],
+        "aggregate": "exercise-session",
+        "periodRule": "運動時段彙總：期間必須完整落在歸屬日台北日曆日內且不超過 24 小時"
+      },
+      "exercisePeakHr": {
+        "unit": "bpm",
+        "unitAliases": [
+          "beats/min",
+          "次/分"
+        ],
+        "aggregate": "exercise-session",
+        "periodRule": "運動時段彙總：期間必須完整落在歸屬日台北日曆日內且不超過 24 小時"
+      },
+      "dietKcal": {
+        "unit": "kcal",
+        "unitAliases": [
+          "大卡"
+        ],
+        "aggregate": "calendar-day-total",
+        "periodRule": "日曆日總量：期間必須自歸屬日台北 00:00 起算；宣稱完整日必須恰為 [歸屬日 00:00, 次日 00:00)"
+      },
+      "weightKg": {
+        "unit": "kg",
+        "unitAliases": [
+          "kilogram",
+          "kilograms",
+          "公斤"
+        ],
+        "aggregate": "point-summary",
+        "periodRule": "量測窗格彙總：期間須落在歸屬日前一日 00:00 至歸屬日次日 00:00（台北）內且不超過 24 小時；磅（lb）不接受、不換算"
+      }
+    },
+    "unitRequirement": "標準介面（sample／daily-aggregate／manual-entry）與原始樣本匯入的非 null 欄位必須明示合法單位，缺單位判 missing-unit、錯單位判 invalid-unit，該欄位／樣本拒絕；內部每日紀錄以欄位名編碼單位，provenance 帶單位時一併驗證"
+  },
+  "timestamps": {
+    "measuredAt": "逐欄位量測（來源）時間",
+    "syncedAt": "逐欄位同步時間，與量測時間分開；同步早於量測或在未來判時間不一致",
+    "assessedAt": "評估執行時間",
+    "invalid": "時間戳無法嚴格解析（含不存在日期）→ 該指標判未知（invalid-time），永不以預設時間代替、不做正規化",
+    "missing": "有數值但缺量測時間戳 → 判未知（missing-timestamp），真實與合成模式皆不使用合成預設 07:12",
+    "clockSkew": "量測／同步時間領先評估時間 ≤5 分鐘 → 判未知（clock-skew）並明確標示時鐘偏差，ageHours 為 null，永不夾為 0 小時，不觸發加量建議",
+    "future": "量測／同步時間領先評估時間 >5 分鐘 → 判未知（future），ageHours 為 null，永不夾為 0 小時",
+    "calendarSelection": "今日／昨日依 Asia/Taipei 日曆日期由 assessedAt 推導並以日期查表，永不用陣列倒數兩筆；序列結束日早於今日時判缺失／過期，不判新鮮正常",
+    "syntheticTimestamps": "合成序列每筆非 null 欄位皆帶明確 measuredAt／syncedAt（晨間欄位 07:12／07:20、全日欄位 23:59／次日 00:10，+08:00）；移除任一欄位時間戳，該欄位即不計入基準線／趨勢／週報，未知而非新鮮"
+  },
+  "priority": {
+    "P0": "隱私與不當健康建議：單項明顯異常優先提示核對量測且不依單次讀數指定分鐘數、資料不足／不利訊號／時間戳異常時不建議增加負荷、合成與真實模式完全隔離、未授權不連接 Apple Health",
+    "P1": "資料正確性：統一 Data Validation Layer（逐欄可用性把關所有統計、品質標記重匯保留、時間戳標準化去重、可信匯入路徑、嚴格日期／時間戳、完整性確認）、三種時間區分、台北日曆日選取、PHM-WEEKLY 欄位與模式標示統一、浮點邊界",
+    "P2": "功能優化與個人校準門檻：延至真實資料試運行，不擴大 Phase 1 範圍"
+  },
+  "thresholdNote": "HRV／RHR 等門檻為可調整工程假設，未經臨床驗證，未依合成資料校準。",
+  "baseline": {
+    "statistic": "median（偶數樣本取中間兩值平均；null 不計入，n 為非 null 樣本數）",
+    "hrvRestingHrSleep": {
+      "window": "今日（台北日曆日）之前 28 個日曆日（含昨日、不含今日）中的已確認完整日，以日期選取",
+      "windowDays": 28,
+      "excludesToday": true,
+      "minSamples": "HRV 與靜息心率有效樣本 n < 7、基準線為 null 或為零時判未知；睡眠為絕對門檻分類，基準線偏離僅在 n ≥ 7 且基準線 > 0 時報告",
+      "snapshotSampleCounts": {
+        "hrvMs": 27,
+        "restingHr": 27,
+        "sleepHours": 27
+      },
+      "snapshotBaselines": {
+        "hrvMs": 47,
+        "restingHr": 65,
+        "sleepHours": 7.1
+      }
+    },
+    "load": {
+      "window": "昨日（台北日曆日）之前 28 個日曆日（不含昨日與今日）中的已確認完整日，以日期選取，與昨日已確認完整日活動熱量比較",
+      "windowDays": 28,
+      "excludesYesterdayAndToday": true,
+      "minSamples": "有效樣本 n < 7、基準線為 null 或為零、昨日 activeKcal 缺失／無效／未確認完整／時間戳異常時判未知，並列入 dataQuality",
+      "snapshotSampleCount": 28,
+      "snapshotBaselineActiveKcal": 593.5
+    },
+    "recoveryBaselineN": "恢復分類的 baselineN 為有效恢復訊號數（0–3）；baseline 與 deviationPct 為 null。"
+  },
+  "inputs": [
+    {
+      "field": "date",
+      "type": "string (YYYY-MM-DD)",
+      "unit": "local calendar day",
+      "nullable": false,
+      "meaning": "每日彙總所屬日期"
+    },
+    {
+      "field": "sleepHours",
+      "type": "number | null",
+      "unit": "hours",
+      "nullable": true,
+      "meaning": "昨晚睡眠時長（歸屬醒來當日）"
+    },
+    {
+      "field": "sleepEfficiency",
+      "type": "number | null",
+      "unit": "percent（別名 %）",
+      "nullable": true,
+      "meaning": "睡眠效率；僅顯示於判定原因，不參與分類"
+    },
+    {
+      "field": "hrvMs",
+      "type": "number | null",
+      "unit": "ms",
+      "nullable": true,
+      "meaning": "睡眠／休息情境 HRV"
+    },
+    {
+      "field": "restingHr",
+      "type": "number | null",
+      "unit": "bpm",
+      "nullable": true,
+      "meaning": "靜息心率（休息／睡眠情境）"
+    },
+    {
+      "field": "steps",
+      "type": "number | null",
+      "unit": "steps",
+      "nullable": true,
+      "meaning": "當日步數；最後一天為未完整的一天"
+    },
+    {
+      "field": "activeKcal",
+      "type": "number | null",
+      "unit": "kcal",
+      "nullable": true,
+      "meaning": "當日活動熱量"
+    },
+    {
+      "field": "exerciseMinutes",
+      "type": "number | null",
+      "unit": "minutes",
+      "nullable": true,
+      "meaning": "當日運動分鐘；0 表示當日無運動，null 表示未知（缺失不預設為 0）"
+    },
+    {
+      "field": "exerciseAvgHr",
+      "type": "number | null",
+      "unit": "bpm",
+      "nullable": true,
+      "meaning": "運動情境平均心率；無運動時為 null"
+    },
+    {
+      "field": "exercisePeakHr",
+      "type": "number | null",
+      "unit": "bpm",
+      "nullable": true,
+      "meaning": "運動情境最高心率；無運動時為 null"
+    },
+    {
+      "field": "dietKcal",
+      "type": "number | null",
+      "unit": "kcal",
+      "nullable": true,
+      "meaning": "飲食熱量估算中點（合成值，非個人飲食紀錄）"
+    },
+    {
+      "field": "weightKg",
+      "type": "number | null",
+      "unit": "kg",
+      "nullable": true,
+      "meaning": "合成體重序列（約每 3 日一筆，非使用者體重紀錄）"
+    },
+    {
+      "field": "dayComplete",
+      "type": "boolean",
+      "unit": "—",
+      "nullable": false,
+      "meaning": "來源是否明確確認日曆日已完結；僅 true 且該日已結束才算已確認完整日，缺失／false／非 boolean 皆不納入完整日統計"
+    },
+    {
+      "field": "source",
+      "type": "string",
+      "unit": "—",
+      "nullable": false,
+      "meaning": "每日紀錄來源；每日去重鍵為（date, source），合成來源固定 phms-synthetic"
+    },
+    {
+      "field": "mode",
+      "type": "\"synthetic\" | \"real\"",
+      "unit": "—",
+      "nullable": false,
+      "meaning": "資料模式（必填，缺失拒絕不補預設）；合成與真實完全隔離，跨模式紀錄在驗證層拒絕；真實模式另需可信匯入路徑與來源白名單"
+    },
+    {
+      "field": "measuredAt",
+      "type": "object | undefined",
+      "unit": "ISO 8601 with offset",
+      "nullable": true,
+      "meaning": "逐欄位量測時間（來源時間）；驗證層標準化為 UTC instant 後去重；缺失／無效／未來之欄位不計入任何統計"
+    },
+    {
+      "field": "syncedAt",
+      "type": "object | undefined",
+      "unit": "ISO 8601 +08:00",
+      "nullable": true,
+      "meaning": "逐欄位同步時間，與量測／評估時間分開"
+    }
+  ],
+  "classificationRules": {
+    "deviationFormula": "deviationPct = (value − baseline) / baseline × 100",
+    "hrv": "無效值（非數字／NaN／超出範圍）→未知；過期→未知；今日值 null→未知；基準線 null、為零或有效 n<7→未知；deviationPct > +15→偏高；< −15→偏低；其餘正常。",
+    "restingHr": "無效值→未知；過期→未知；今日值 null→未知；基準線 null、為零或有效 n<7→未知；deviationPct > +7→偏高；< −7→偏低；其餘正常。",
+    "sleep": "無效值（如 30 小時）→未知；過期→未知；sleepHours null→未知；sleepHours < 6.5→偏低；> 9.5→偏高；其餘正常。sleepEfficiency 不參與分類，只出現在判定原因文字。",
+    "recovery": {
+      "adverseSignals": [
+        "HRV 偏低",
+        "靜息心率偏高",
+        "睡眠偏低"
+      ],
+      "rule": "單項明顯異常（睡眠 <4 小時／HRV ≤−30%／靜息心率 ≥+14%，以預設門檻計）→偏低＋優先提示核對量測，其他正常不抵銷，不依單次讀數指定運動分鐘數；不利訊號 ≥2→偏低；任一訊號缺失／無效／過期／未來／時鐘偏差／缺時間戳／無效時間戳且不利 <2 且無明顯異常→未知；三項皆有效未過期且不利 ≤1 且無明顯異常→正常（1 項輕微不利時提醒留意且不建議加量）。",
+      "exerciseHeartRate": "運動情境心率永遠不是恢復／壓力訊號。"
+    },
+    "load": {
+      "rule": "ratio = 昨日完整日 activeKcal / 負荷基準線（有效 n ≥ 7 且基準線 > 0）；ratio > 1.4→偏高；ratio < 0.6→偏低；其餘正常；昨日值缺失／無效、基準線樣本不足或為零→未知。比值僅以活動熱量計算，步數／運動分鐘為背景，運動心率不參與比值。",
+      "todayPartialSteps": "今日步數為未完整的一天，不與全日基準線比較。"
+    },
+    "staleness": {
+      "rule": "逐指標判定：ageHours = (assessedAt − measuredAt) / 3600000（固定精度比較）；ageHours > staleHours（12）即該指標過期判未知。缺時間戳判 missing-timestamp、無效判 invalid-time、領先 ≤5 分鐘判 clock-skew、領先 >5 分鐘判 future（ageHours 皆 null、永不夾 0），皆判未知且列入 dataQuality。負荷描述昨日已確認完整日，量測年齡超過 48 小時判過期；昨日缺失／未確認完整／無效同樣判未知並列入資料品質。",
+      "syntheticMeasuredAt": "合成序列帶明確逐欄位時間戳：一般情境 measuredAt 當日 07:12+08:00、syncedAt 07:20+08:00；stale 為前一日 05:40／05:50；partial-stale 僅 HRV 為前一日。移除時間戳即判 missing-timestamp，無預設回退。正式版須用逐欄位實際來源時間戳。"
+    },
+    "missingData": "缺失一律以 null 表示並判未知或不計入統計，永遠不以 0 代替。exerciseMinutes=0 是「當日無運動」的有效值，缺失為 null，兩者不同。",
+    "contextSeparation": "睡眠／休息情境（restingHr、hrvMs）用於恢復判定；運動情境（exerciseAvgHr、exercisePeakHr、exerciseMinutes）只計入生理負荷描述，不判讀為壓力。",
+    "suggestionPriority": [
+      "1. 單項明顯異常 → 優先提示核對量測：核對前不增加運動負荷，不依單次讀數指定運動分鐘數；身體不適休息、異常持續就醫評估。",
+      "2. 恢復偏低 → 先核對量測，今天不增加運動負荷，維持或降低原定強度、提早就寢。",
+      "3. 恢復未知（缺失／過期／時間戳異常）→ 維持原定計畫，不因資料不足增加運動負荷；先同步裝置或確認手錶昨晚有佩戴。",
+      "4. 一項輕微不利 → 維持原定散步、不延長、不增加運動負荷。",
+      "5. 負荷偏高或負荷未知 → 維持散步、不額外加量。",
+      "6. 僅當三訊號皆有效、無不利訊號且負荷非偏高／未知（canSuggestIncreaseLoad=true）→ 照原定計畫，可視感受延長。"
+    ]
+  },
+  "completeness": {
+    "formula": "最近 7 個台北日曆日有效值 present / 35（分母恆為 7 日×5 欄，缺日為缺口），欄位為 sleepHours、hrvMs、restingHr、steps、dietKcal；面板與週報分母一致；無效值不計入覆蓋。趨勢窗格另用近 7 個已確認完整日，分開標示。逐欄位覆蓋率見 fieldCoverage7d。",
+    "snapshot": {
+      "last7DaysNormalScenario": 0.9714,
+      "todayNormalScenario": 0.8,
+      "note": "今日 dietKcal 為 null（尚未記錄）屬預期缺失，故今日完整度上限為 80%。"
+    }
+  },
+  "windowSummaries": {
+    "windowsDays": [
+      7,
+      28,
+      90
+    ],
+    "statistics": "趨勢窗格只收已確認完整日（dayComplete===true 且該日已結束）：recent7CompleteDays 為最近 7 個完整日、prior28Days 為其前 28 個完整日（不重疊）；部分日與未確認日保留於日表但不進全日趨勢。逐欄位有效天數見 sampleCounts；歷史完整日不足時以實際天數呈現，不擴權補齊。睡眠、HRV、靜息心率、步數、活動熱量、飲食、體重取有效值中位數；運動取每日平均（缺失不計入）。summarizeWindow 同樣只聚合已確認完整日。",
+    "trendVerdict": "近 7 個完整日中位數對前 28 個完整日中位數：睡眠／HRV／步數／運動上升為改善中，靜息心率／體重下降為改善中；|差| < 0.05 判持平；方向相反判需留意；活動熱量與飲食只標示僅供參考；任一窗格為 null 判未知。90 日窗格僅供描述，不作獨立改善證據。屬規則描述，不是醫療判斷。"
+  },
+  "scenarios": {
+    "normal": "不覆寫；使用合成序列最後一天的固定值（睡眠 7.2 小時、HRV 47 ms、靜息心率 64 bpm）。",
+    "poor-recovery": "覆寫最後一天：sleepHours=5.4、sleepEfficiency=81、hrvMs=34、restingHr=71。",
+    "missing": "覆寫最後一天：sleepHours、sleepEfficiency、hrvMs、restingHr 全部設為 null。",
+    "stale": "不覆寫數值；恢復訊號 measuredAt 改為前一日 05:40、syncedAt 05:50（評估時間當日 08:00，量測年齡約 26.33 小時）。",
+    "partial-stale": "僅 HRV 的 measuredAt 改為前一日 05:40（syncedAt 05:50）；睡眠與靜息心率為評估當日 07:12 量測、07:20 同步。逐指標時效：HRV 判未知，其餘正常，恢復判未知。",
+    "exercise": "覆寫前一日：steps=11200、activeKcal=760、exerciseMinutes=52、exerciseAvgHr=138、exercisePeakHr=154；最後一天 exerciseMinutes=45、exerciseAvgHr=141、exercisePeakHr=156。恢復訊號（HRV／靜息心率／睡眠）不變。"
+  },
+  "syntheticGeneration": {
+    "algorithm": "mulberry32 PRNG，固定種子 20261216；90 天每日彙總；t = i/89（0→1）",
+    "trendFormulas": {
+      "sleepHours": "round1(6.6 + 0.5t + 週末0.6 + noise(0.45))",
+      "hrvMs": "round(42 + 6t + noise(4.5))",
+      "restingHr": "round(68 − 4t + noise(2.2))",
+      "steps": "round(5200 + 1600t − 週末700 + exerciseMinutes×55 + noise(900))",
+      "activeKcal": "round(steps×0.045 + exerciseMinutes×6.5 + noise(40))",
+      "dietKcal": "round(2350 − 180t + 週末160 + noise(190))",
+      "weightKg": "round1(95.8 − 3.4t + noise(0.35))，僅 i%3==0 的日子有值",
+      "exerciseMinutes": "平日 75% 機率 28–46 分鐘；週末 40% 機率 20–45 分鐘；其餘 0"
+    },
+    "deliberateMissingPattern": {
+      "sleepHoursAndEfficiency": "i % 23 === 7 → null",
+      "hrvMsAndRestingHr": "i % 17 === 5 → null",
+      "dietKcal": "i % 13 === 4 → null",
+      "weightKg": "i % 3 !== 0 → null（約每 3 日量測一次）"
+    },
+    "pinnedLastDay": "sleepHours=7.2、sleepEfficiency=89、hrvMs=47、restingHr=64、steps=4300（部分日 dayComplete=false）、activeKcal=210、exerciseMinutes=0、exerciseAvgHr=null、exercisePeakHr=null、dietKcal=null、weightKg=92.4、非 null 欄位 measuredAt 當日 07:12+08:00、syncedAt 07:20+08:00；歷史日每欄皆帶時間戳（晨間 07:12／07:20、全日 23:59／次日 00:10）",
+    "pinnedYesterday": "steps=6900、activeKcal=430、exerciseMinutes=34、exerciseAvgHr=118、exercisePeakHr=136（其餘欄位維持生成值）",
+    "caution": "合成序列刻意帶有改善趨勢，只驗證判讀邏輯，不代表任何真實個人狀態；門檻尚未以真實個人變異度校準。"
+  },
+  "fixedFromPreviousVersion": [
+    "（v0.1.6）00:00–01:00 彙總時段宣稱全日仍進入分析 → 日曆日總量完整日必須恰為台北日曆日 [00:00, 次日 00:00)，子時段小計宣稱完整拒絕；誠實部分日保留為部分日、不作完整日可用（Y01–Y04、Y13、Y18）。",
+    "（v0.1.6）不存在的時區（Not/AZone）被接受 → timeZone 必須為真實 IANA 時區且為 Asia/Taipei；不存在判 invalid-timezone、其他真實時區判 unsupported-timezone、偏移字串不算 IANA（Y05、Y06、Y15、Y20）。",
+    "（v0.1.6）HRV 單位錯誤（ms→s）仍進入分析 → 每欄合法單位白名單＋同單位別名正規化、不靜默換算；標準介面與樣本匯入缺／錯單位拒絕，provenance 單位一併驗證（Y07–Y09、Y11、Y14、Y15、Y17）。",
+    "（v0.1.6）彙總期間與指標語意未綁定 → 逐欄彙總類別（日曆日總量／睡眠時段／時點摘要／運動時段）與日曆歸屬定義於 FIELD_SEMANTICS；睡眠時數超過期間、醒來日歸屬錯誤、運動跨日、時點窗格超出歸屬、反轉／超過 24 小時／未來期間皆拒絕（Y10、Y12、Y16）。",
+    "（v0.1.6）iPhone Shortcuts 合成實機測試方案（雙軌 B）：無法在此產生可直接安裝的已簽署捷徑，改提供最少必要設定（4 個動作：文字預覽→顯示提示含取消→文字 JSON→分享），固定合成資料、無 Apple Health 動作、取消不傳輸、確認後手動分享、頁面匯入與面板呈現驗證（Y19；PHMS-shortcuts-synthetic-test.md）。",
+    "（v0.1.5）無效／未確認副本可取代有效資料（整筆勝者＋來源優先序壓過可用性）→ 逐欄選取：可用性與完整度先於來源優先序，無效／未確認副本不得蓋過有效值（X01–X04）。",
+    "（v0.1.5）去重衝突重匯後不可追溯 → 結構化 ConflictRecord 嵌入標準化紀錄，候選／選取理由跨重匯保留恰好一次、不累加、統計不變（X05、X06）。",
+    "（v0.1.5）週報與面板選取資料不同、覆蓋率分母不一致 → 共用同一份標準化快照（選取／來源政策／規則版本／assessedAt），覆蓋率分母統一 7 日曆日 present/35，近 7 日曆日與近 7 已確認完整日分開標示（X07–X10）。",
+    "（v0.1.5）平台獨立標準介面：個別樣本／每日彙總／手動輸入分開，量測時間、彙總期間與時區、輸入時間、同步與評估時間分開記錄；僅日期彙總不冒充當日新鮮訊號（X11–X13、X18）。",
+    "（v0.1.5）iPhone Shortcuts MVP 合成驗證：只允許 HRV／靜息心率／睡眠／活動熱量，手機預覽確認才傳送、不自動上傳；未實機確認能力明確標示（X14–X17）。",
+    "（v0.1.4）無效歷史量測仍影響基準（前 28 日 HRV 時間設未來仍算基準）→ 逐欄可用性（值＋時間戳）統一把關基準線、趨勢、今日狀態、週報與覆蓋率；無效資料不影響任何相關統計（W01–W04、W13）。",
+    "（v0.1.4）重匯後 unconfirmedComplete 消失 → unconfirmedComplete／invalidFields／qualityFlags 隨標準化與重匯保留，validate(validate(x)) 逐筆相同（W05、W14）。",
+    "（v0.1.4）同一量測 +08:00 與 Z 表示計兩筆 → 時間戳標準化為 UTC instant 後去重，樣本與每日紀錄皆然（W06、W07）。",
+    "（v0.1.4）缺評估時間接受未來值、移除模式／來源的合成紀錄被真實模式接受 → 明確 mode／assessedAt／可信匯入路徑／來源白名單為放行前提，缺失不補預設（W08–W11、W15）。",
+    "（v0.1.4）真實模式週報仍標「合成」→ 週報標示全程跟隨評估模式；週報改 7 日曆日窗格、無紀錄日顯示缺口（W04、W12）。",
+    "（v0.1.3）移除 HRV 量測／同步時間仍用合成預設 07:12 判新鮮 → 統一 Data Validation Layer，真實與合成模式皆無預設時間／數值，缺時間戳判 missing-timestamp 未知（V01、V02）。",
+    "（v0.1.3）未來 2 分鐘在容差內 fresh 且 ageHours=0 → clock-skew 明確標示判未知、ageHours=null、不觸發加量；+5:00／+5:01 邊界測試（V03–V05）。",
+    "（v0.1.3）2/30 等不存在日期被正規化 → 嚴格日期／時間戳解析，非法紀錄拒絕並回報（V06–V08）。",
+    "（v0.1.3）dayComplete 缺失即納入完整日 → 僅明確 true 且該日已結束才算已確認完整；未確認不進基準線／負荷／趨勢（V09–V11、V22）。",
+    "（v0.1.3）重複匯入同一日污染窗格與基準樣本 → 每日依（date, source）、樣本依（source, id）去重，衝突確定性解決，重複匯入冪等、順序無關（V12–V17、V20）。",
+    "（v0.1.3）單項異常自動指定運動分鐘數 → 優先提示核對量測，不依單次讀數指定分鐘數（V19）。",
+    "（v0.1.3）合成／真實模式隔離 → 跨模式與保留來源紀錄拒絕，合成情境永不套用真實模式（V17、V18）。",
+    "（v0.1.2）壞掉的時間戳退回當日 07:12、未來時間夾為 0 小時 → invalid-time／future 判未知、ageHours=null，列入資料品質。",
+    "（v0.1.2）量測／同步／評估時間混用 → measuredAt／syncedAt／assessedAt 分開，同步不一致判未知。",
+    "（v0.1.2）以陣列倒數兩筆取今日／昨日、舊序列隔日仍判正常 → 依 Asia/Taipei 日曆日期查表，缺失／過期判未知。",
+    "（v0.1.2）週報部分日進全日趨勢 → recent7CompleteDays／prior28Days 只收完整日，部分日保留日表並標記，逐欄位有效天數呈現。",
+    "（v0.1.2）PHM-WEEKLY 規格舊欄位 last28Days 與實際 prior28Days 不一致 → 統一 recent7CompleteDays／prior28Days／delta7CompleteMinusPrior28。",
+    "（v0.1.2）睡眠 1 小時仍標正常並可能建議延長 → 單項明顯異常優先提示判偏低；資料不足／不利訊號時不建議增加負荷。",
+    "（v0.1.2）靜息心率基準 60、讀值 64.2 恰 +7% 因浮點誤差判偏高 → 固定 6 位小數比較精度，正負門檻邊界測試。",
+    "缺一項訊號仍標恢復正常 → 任一訊號未知且不利 <2 判未知，正常需三項皆有效。",
+    "一項不利加一項缺失仍標正常 → 判未知（無法排除第二項不利）。",
+    "活動負荷基準只有 1 筆仍可分類 → 所有基準線分類需有效 n ≥ 7。",
+    "零基準產生無限比值 → 基準線為零判未知、deviationPct 為 null。",
+    "非數字 HRV 落入正常 → 非數字／NaN／Infinity／超出範圍一律判未知並列入 invalidFields。",
+    "活動負荷文案暗示運動心率參與比值 → 文案明示比值僅以昨日完整日活動熱量計算。",
+    "單一最新量測時間判定全部時效 → 逐指標 measuredAt 與 freshness。",
+    "PHM-WEEKLY 缺時區／欄位覆蓋率／未完結日期標記 → 三者皆已加入（格式 v0.1.1）。",
+    "7 日與包含它的 28 日比較 → 改為近 7 日 vs 前 28 日不重疊窗格。",
+    "健康狀態與資料品質混在一起 → dataQuality 分開呈現。"
+  ],
+  "knownQuirks": [
+    "負荷基準線窗格 slice(-30, -2) 與 HRV／靜息心率／睡眠窗格 slice(-29, -1) 錯開一天（負荷不含昨日本身，刻意設計）。",
+    "睡眠為絕對門檻分類，不需基準線；基準線偏離僅在有效 n ≥ 7 時報告。",
+    "趨勢持平門檻 0.05 為各指標原始單位的絕對差，未依單位正規化。",
+    "完整度只計算五個欄位；體重缺失（設計上約 2/3 天數）不降低完整度。",
+    "合成量測／同步時間為明確標示的模擬值（無預設回退）；正式版需逐欄位實際來源時間戳，並驗證同步延遲。HRV 逐筆日內時間戳是否可得仍未確認（見 README Phase 2）。",
+    "門檻（含明顯異常門檻）為工程假設，未經臨床驗證；持續性與個人波動校準屬 P2，待真實資料試運行，不在 Phase 1 擴大範圍。"
+  ]
+}
